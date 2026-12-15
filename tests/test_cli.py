@@ -93,3 +93,11 @@ def test_terminated_daemon_closes_blender_and_forgets_the_session(cli):
         time.sleep(0.1)
     assert not (cli.home / "sessions" / "term" / "state.json").exists()
     assert "term" not in cli("list").stdout
+
+
+def test_stop_all_without_sessions(cli):
+    assert cli("stop", "--all").stdout == ""
+    assert not cli.home.exists()
+    assert cli("stop", "--name", "missing", check=False).returncode != 0
+    (cli.home / "sessions").mkdir(parents=True, exist_ok=True)
+    assert cli("stop", "--all").stdout == ""
