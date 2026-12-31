@@ -305,8 +305,11 @@ def cmd_list(args):
 
 
 def cmd_stop(args):
-    names = [p.name for p in (_home() / "sessions").iterdir() if (p / "state.json").exists()] \
-        if args.all and (_home() / "sessions").exists() else [args.name]
+    if args.all:
+        root = _home() / "sessions"
+        names = [p.name for p in root.iterdir() if (p / "state.json").exists()] if root.exists() else []
+    else:
+        names = [args.name]
     for name in names:
         _send(name, {"op": "stop"})
         deadline = time.monotonic() + 30
